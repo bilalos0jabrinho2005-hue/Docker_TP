@@ -18,21 +18,26 @@
       <div class="side-label">DÉCOUVRIR</div>
       <a class="nav-item active" href="#top"><span>⌂</span> Accueil</a>
       <a class="nav-item" href="#charts"><span>▤</span> Classements</a>
-      <div class="side-note"><span class="live-dot"></span> Top iTunes en direct</div>
-      <div class="sidebar-bottom">De la musique, sans limite.<br><span>Propulsé par iTunes RSS</span></div>
+      <div class="side-note"><span class="live-dot"></span> Top musical en direct</div>
+      <div class="sidebar-bottom">De la musique, sans limite.<br><span>Apple Music &amp; Deezer</span></div>
     </aside>
 
     <main id="top">
       <header class="topbar">
-        <div class="breadcrumbs">Explorer <span>/</span> Top Songs</div>
-        <a class="itunes-link" href="https://www.apple.com/apple-music/" target="_blank" rel="noreferrer">Découvrir Apple Music <span>↗</span></a>
+          <div class="breadcrumbs">Explorer <span>/</span> Top Songs</div>
+          <label>Source
+            <select id="source">
+              <option value="apple">Apple / iTunes</option>
+              <option value="deezer">Deezer</option>
+            </select>
+          </label>
       </header>
 
       <section class="hero">
         <div class="hero-copy">
           <div class="eyebrow"><span class="live-dot"></span> LE CLASSEMENT DU MOMENT</div>
           <h1>Les sons<br>qui <em>comptent.</em></h1>
-          <p>Les 10 titres les plus populaires sur iTunes, réunis au même endroit.</p>
+          <p>Les 10 titres les plus populaires sur Apple Music ou Deezer.</p>
           <a class="hero-button" href="#charts">Voir le classement <span>↓</span></a>
         </div>
         <div class="hero-art" aria-hidden="true">
@@ -55,7 +60,7 @@
           <div class="loading"><span class="spinner"></span> Récupération du classement iTunes…</div>
         </div>
         <div class="error-box" id="error-box" hidden></div>
-        <p class="attribution">Classement fourni par l’<a href="https://www.apple.com/itunes/" target="_blank" rel="noreferrer">iTunes Store</a>. Les extraits audio sont fournis par Apple.</p>
+        <p class="attribution">Classement fourni par le provider musical sélectionné.</p>
       </section>
       <footer>SONORA<span>.</span> <small>Une fenêtre sur les tendances musicales.</small></footer>
     </main>

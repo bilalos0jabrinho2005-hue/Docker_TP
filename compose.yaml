@@ -1,0 +1,9 @@
+services:
+  music-api:
+    build: .
+    container_name: music-api-container
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+    restart: unless-stopped

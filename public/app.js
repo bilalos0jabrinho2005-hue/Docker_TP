@@ -3,6 +3,7 @@ const search = document.querySelector('#search');
 const resultCount = document.querySelector('#result-count');
 const errorBox = document.querySelector('#error-box');
 const refreshButton = document.querySelector('#refresh');
+const sourceSelect = document.querySelector('#source');
 let songs = [];
 let currentAudio = null;
 
@@ -38,9 +39,9 @@ function escapeHtml(value) {
 async function loadSongs() {
   refreshButton.disabled = true;
   errorBox.hidden = true;
-  list.innerHTML = '<div class="loading"><span class="spinner"></span> Récupération du classement iTunes…</div>';
+  list.innerHTML = `<div class="loading"><span class="spinner"></span> Récupération du classement ${sourceSelect.value}…</div>`;
   try {
-    const response = await fetch('/api/songs/top10');
+    const response = await fetch(`/api/top/${encodeURIComponent(sourceSelect.value)}`);
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Une erreur est survenue.');
     songs = data;
@@ -57,6 +58,7 @@ async function loadSongs() {
 
 search.addEventListener('input', renderSongs);
 refreshButton.addEventListener('click', loadSongs);
+sourceSelect.addEventListener('change', loadSongs);
 list.addEventListener('click', (event) => {
   const button = event.target.closest('.play-button');
   if (!button) return;

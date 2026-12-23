@@ -1,62 +1,36 @@
 const express = require('express');
+const AppleProvider = require('./providers/apple-provider');
+const DeezerProvider = require('./providers/deezer-provider');
+const MusicService = require('./services/music-service');
+const MusicController = require('./controllers/music-controller');
 
-const app = express();
-const port = process.env.PORT || 3000;
-const ITUNES_TOP_SONGS_URL = 'https://itunes.apple.com/WebObjects/MZStoreServices.woa/ws/RSS/topsongs/limit=10/json';
+// Composition root : les dépendances concrètes sont construites puis injectées.
+function createApp({
+  providers = { apple: new AppleProvider(), deezer: new DeezerProvider() },
+  musicService = new MusicService(providers),
+  musicController = new MusicController(musicService),
+} = {}) {
+  const app = express();
 
-app.use(express.static('public'));
+  app.use(express.static('public'));
+  app.get('/api/sources', musicController.getSources);
+  app.get('/api/top/:source', musicController.getTop);
+  // Routes historiques conservées pour ne pas casser les clients existants.
+  app.get('/api/songs', (req, res) => musicController.getTop({ ...req, params: { source: 'apple' } }, res));
+  app.get('/api/songs/top10', (req, res) => musicController.getTop({ ...req, params: { source: 'apple' } }, res));
 
-async function getTopSongs() {
+  return app;
+}
 
-  //promise fetch qui récupère les chansons,s'il depasse 10 secondes on stoppe
-  const response = await fetch(ITUNES_TOP_SONGS_URL, {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(10000),
-  });
-
-  if (!response.ok) {
-    throw new Error(`iTunes a répondu avec le statut ${response.status}`);
-  }
-// en cas de succès ,on récupère chansons
-  const data = await response.json();
-  const entries = data.feed?.entry || [];
-//retourner les chansons en format convenable apès transformation
-  return entries.map((entry, index) => {
-    const preview = entry.link?.find((link) => link['im:duration'])?.attributes?.href;
-    const albumUrl = entry.link?.find((link) => link.attributes?.rel === 'alternate')?.attributes?.href;
-    const artwork = entry['im:image']?.at(-1)?.label || '';
-//pour chaque chanson on ajoute le rank
-    return {
-      rank: index + 1,
-      title: entry['im:name']?.label || 'Titre inconnu',
-      artist: entry['im:artist']?.label || 'Artiste inconnu',
-      album: entry['im:collection']?.['im:name']?.label || 'Single',
-      artwork,
-      preview: preview || null,
-      albumUrl: albumUrl || '#',
-      genre: entry.category?.attributes?.label || 'Musique',
-    };
+function startServer({ port = process.env.PORT || 3000, ...dependencies } = {}) {
+  const app = createApp(dependencies);
+  return app.listen(port, '0.0.0.0', () => {
+    console.log(`Music API disponible sur http://localhost:${port}`);
   });
 }
 
-app.get('/api/songs', async (req, res) => {
-  try {
-    res.json(await getTopSongs());
-  } catch (error) {
-    console.error('Erreur iTunes:', error.message);
-    res.status(502).json({ error: 'Impossible de récupérer le classement iTunes pour le moment.' });
-  }
-});
+if (require.main === module) {
+  startServer();
+}
 
-app.get('/api/songs/top10', async (req, res) => {
-  try {
-    res.json((await getTopSongs()).slice(0, 10));
-  } catch (error) {
-    console.error('Erreur iTunes:', error.message);
-    res.status(502).json({ error: 'Impossible de récupérer le classement iTunes pour le moment.' });
-  }
-});
-
-app.listen(port, '0.0.0.0', () => {
-  console.log(`Music API disponible sur http://localhost:${port}`);
-});
+module.exports = { createApp, startServer };
